@@ -4,7 +4,7 @@ require "rails_helper"
 
 RSpec.describe "PasswordsController#strengh_test" do
   subject(:request) do
-    get "/password/strength_test", as:, headers:, params:, xhr:
+    post "/password/strength_test", as:, headers:, params:, xhr:
   end
 
   let(:as)      { |e| e.metadata[:as] }
