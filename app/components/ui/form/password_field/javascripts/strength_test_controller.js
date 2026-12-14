@@ -6,7 +6,8 @@ import { Controller } from "@hotwired/stimulus"
 export default class extends Controller {
   static targets = ["frame"]
   static values = {
-    url: { type: String, default: "/password/strength_test" }
+    url:   { type: String, default: "/password/strength_test" },
+    delay: { type: Number, default: 300 }
   }
 
   disconnect () {
@@ -21,7 +22,7 @@ export default class extends Controller {
     if (value) {
       this.element.classList.add("password-field--checked")
       this.element.classList.remove("password-field--empty")
-      this.submit(value)
+      this.timeout = setTimeout(() => this.submit(value), this.delayValue)
     } else {
       this.element.classList.add("password-field--empty")
       this.element.classList.remove("password-field--checked")
@@ -30,6 +31,7 @@ export default class extends Controller {
   }
 
   cancel () {
+    clearTimeout(this.timeout)
     this.abortController?.abort()
   }
 
