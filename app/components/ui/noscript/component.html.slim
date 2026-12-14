@@ -1,6 +1,2 @@
-noscript( id=component_dom_id )
+noscript( id=component_dom_id data-controller="noscript" )
   = content
-
-script( id=component_dom_id(:script) )
-  ' document.getElementById("#{component_dom_id}").remove();
-  ' document.getElementById("#{component_dom_id(:script)}").remove();
