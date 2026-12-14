@@ -36,11 +36,20 @@ Rails.application.configure do
     policy.font_src    :self, :https
     policy.img_src     :self, :https, :data
     policy.object_src  :none
-    policy.script_src  :self, :https
+    policy.script_src  :self
     policy.style_src   :self, :https
   end
 
-  # Generate session nonces for permitted importmap, inline scripts, and inline styles.
-  config.content_security_policy_nonce_generator = ->(request) { request.session.id.to_s }
+  # Generate a random nonce on each request.
+  #
+  # Don't derive it from the session ID: with the ActiveRecord session store,
+  # the session ID is the session cookie's value, and `csp_meta_tag` prints
+  # the nonce in every page.
+  #
+  # Turbo Drive keeps the policy of the first page it loaded, so a nonce only
+  # matches on that page: don't rely on it for inline scripts in views, ship
+  # JavaScript as Stimulus controllers instead.
+  #
+  config.content_security_policy_nonce_generator = ->(_request) { SecureRandom.base64(16) }
   config.content_security_policy_nonce_directives = %w[script-src style-src]
 end
