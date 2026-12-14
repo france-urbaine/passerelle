@@ -225,6 +225,44 @@ RSpec.describe "Users in admin" do
     expect(page).to have_selector("[role=log]", text: "Un nouvel utilisateur a été ajouté avec succés.")
   end
 
+  it "invites an user from the index page reached through the navbar" do
+    visit "/"
+
+    # The browser should visit the index page through Turbo Drive
+    #
+    within "nav.navbar" do
+      click_on "Utilisateurs"
+    end
+
+    expect(page).to have_current_path(admin_users_path)
+    expect(page).to have_selector("h1", text: "Utilisateurs")
+
+    click_on "Inviter un utilisateur"
+
+    # Turbo parses the dialog with scripting disabled: the fallback for browsers
+    # without Javascript should be removed, otherwise its required fields would
+    # prevent the form from being submitted
+    #
+    within "[role=dialog]", text: "Invitation d'un nouvel utilisateur" do |dialog|
+      expect(dialog).to have_no_selector("noscript", visible: :all)
+
+      fill_in "Organisation", with: "Solutions"
+      select_option "Solutions & Territoire", from: "Organisation"
+
+      fill_in "Prénom",       with: "Elliot"
+      fill_in "Nom",          with: "Alderson"
+      fill_in "Adresse mail", with: "robot@solutions-territoire.fr"
+
+      click_on "Enregistrer"
+    end
+
+    # The new user should appear
+    #
+    expect(page).to have_current_path(admin_users_path)
+    expect(page).to have_selector(:table_row, "Utilisateur" => "Elliot Alderson")
+    expect(page).to have_selector("[role=log]", text: "Un nouvel utilisateur a été ajouté avec succés.")
+  end
+
   it "invites an user from the index page to join some offices" do
     skip "Setting offices in admin is temporary removed"
 

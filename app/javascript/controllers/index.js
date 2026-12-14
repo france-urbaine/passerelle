@@ -23,6 +23,9 @@ application.register("modal", ModalController)
 import ModalCallController from "../../components/ui/modal_call"
 application.register("modal-call", ModalCallController)
 
+import NoscriptController from "../../components/ui/noscript"
+application.register("noscript", NoscriptController)
+
 import NotificationController from "../../components/ui/notification"
 application.register("notification", NotificationController)
 
