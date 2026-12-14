@@ -57,6 +57,18 @@ class Rack::Attack
     request.remote_ip if request.path == "/connexion" && request.post?
   end
 
+  ### Throttle expensive anonymous endpoints ###
+
+  # The password strength test is anonymous and computes zxcvbn, which is
+  # CPU-intensive. The form debounces its requests: a user typing a password
+  # stays far below this limit.
+  #
+  # Key: "rack::attack:<Time.now.to_i/period>:password_strength_test/ip:<IP address>"
+  #
+  throttle("password_strength_test/ip", limit: 20, period: 20.seconds) do |request|
+    request.remote_ip if request.path == "/password/strength_test"
+  end
+
   ### Custom Throttle Response ###
 
   # By default, Rack::Attack returns an HTTP 429 for throttled responses,

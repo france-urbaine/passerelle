@@ -51,4 +51,27 @@ RSpec.describe "PasswordsController#strengh_test" do
       end
     end
   end
+
+  describe "throttling" do
+    around do |example|
+      store = Rack::Attack.cache.store
+      Rack::Attack.cache.store = ActiveSupport::Cache::MemoryStore.new
+      example.run
+    ensure
+      Rack::Attack.cache.store = store
+    end
+
+    it "rejects requests from the same IP above 20 requests in 20 seconds" do
+      headers = { "Turbo-Frame" => "content" }
+      params  = { password: "azerty" }
+
+      Timecop.freeze do
+        20.times { post("/password/strength_test", headers:, params:, xhr: true) }
+        expect(response).to have_http_status(:success)
+
+        post("/password/strength_test", headers:, params:, xhr: true)
+        expect(response).to have_http_status(:too_many_requests)
+      end
+    end
+  end
 end
