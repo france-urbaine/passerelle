@@ -33,6 +33,18 @@ RSpec.describe User do
 
     it { is_expected.to validate_confirmation_of(:password).with_message("Votre mot de passe n'a pas pu être confirmé") }
     it { is_expected.to validate_length_of(:password).is_at_least(12) }
+    it { is_expected.to validate_length_of(:password).is_at_most(128) }
+
+    it { is_expected.to allow_value("czdeTobV-Bub_yZ4Q7B8").for(:password) }
+    it { is_expected.not_to allow_value("azertyazerty").for(:password).with_message(:weak_password) }
+
+    it "reports a password longer than the maximum as too long, without scoring its strength" do
+      user = build(:user, password: "a" * 129)
+
+      user.validate
+
+      expect(user.errors.details[:password]).to contain_exactly(a_hash_including(error: :too_long))
+    end
 
     it { is_expected.to allow_value("a.b.c@example.com", "123@mail.test").for(:email) }
     it { is_expected.not_to allow_value("invalid_email_format", "123").for(:email) }

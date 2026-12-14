@@ -133,7 +133,8 @@ class User < ApplicationRecord
   end
 
   def password_must_be_strong_enough
-    errors.add(:password, :weak_password) if password_score["score"] < 3
+    score = password_score
+    errors.add(:password, :weak_password) if score && score["score"] < 3
   end
 
   # Callbacks
@@ -440,7 +441,12 @@ class User < ApplicationRecord
 
   # Password strength
   # ----------------------------------------------------------------------------
+  # zxcvbn is superlinear: passwords above the maximum length are not scored
+  # (the length validation already rejects them).
+  #
   def password_score
-    Zxcvbn.zxcvbn(password.to_s, [email]) if password
+    return if password.nil? || password.to_s.length > Devise.password_length.max
+
+    Zxcvbn.zxcvbn(password.to_s, [email])
   end
 end

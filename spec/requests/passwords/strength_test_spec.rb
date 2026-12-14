@@ -27,7 +27,24 @@ RSpec.describe "PasswordsController#strengh_test" do
         it { expect(response).to have_html_body.with_turbo_frame("password-strength-test-result") }
       end
 
+      context "when the password has the maximum length", params: { password: "a" * 128 } do
+        it { expect(response).to have_http_status(:success) }
+        it { expect(response).to have_html_body.with_turbo_frame("password-strength-test-result") }
+      end
+
+      context "when the password is longer than the maximum length", params: { password: "a" * 129 } do
+        it { expect(response).to have_http_status(:bad_request) }
+        it { expect(response).to have_media_type(:html) }
+        it { expect(response).to have_html_body }
+      end
+
       context "when the password is empty", params: { password: "" } do
+        it { expect(response).to have_http_status(:bad_request) }
+        it { expect(response).to have_media_type(:html) }
+        it { expect(response).to have_html_body }
+      end
+
+      context "when the password is not a string", params: { password: { foo: "bar" } } do
         it { expect(response).to have_http_status(:bad_request) }
         it { expect(response).to have_media_type(:html) }
         it { expect(response).to have_html_body }
