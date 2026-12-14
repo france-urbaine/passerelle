@@ -9,9 +9,11 @@ module Views
       end
 
       def call
-        key = ".#{i18n_prefix}.#{@report.form_type}."
+        # Keys ending in `_html` escape the interpolated address and invariant,
+        # which may contain markup submitted by collectivities or the API.
+        key = ".#{i18n_prefix}.#{@report.form_type}_html"
 
-        t(key, address:, invariant:).html_safe
+        t(key, address:, invariant:)
       end
 
       def i18n_prefix
