@@ -794,6 +794,39 @@ RSpec.describe User do
           .and have_sent_email.to(user.email).with_subject("Verrouillage de votre compte Passerelle")
       end
     end
+
+    describe "#serializable_hash" do
+      it "excludes the 2FA secret" do
+        user = build_stubbed(:user, otp_secret: User.generate_otp_secret)
+
+        expect(user.serializable_hash).not_to include("otp_secret")
+      end
+
+      it "excludes the 2FA secret along with other excluded attributes" do
+        user = build_stubbed(:user, otp_secret: User.generate_otp_secret)
+
+        expect(user.serializable_hash(except: :email)).not_to include("otp_secret", "email")
+      end
+    end
+
+    describe "#inspect" do
+      it "hides the 2FA secret" do
+        user = build_stubbed(:user, otp_secret: "64MKG4S4GZ6W7MTEWB2EBDPR")
+
+        expect(user.inspect).not_to include("otp_secret", "64MKG4S4GZ6W7MTEWB2EBDPR")
+      end
+
+      it "works when the 2FA secret was encrypted with other keys" do
+        user       = create(:user)
+        other_keys = ActiveRecord::Encryption::DerivedSecretKeyProvider.new("other-primary-key")
+
+        ActiveRecord::Encryption.with_encryption_context(key_provider: other_keys) do
+          user.update_columns(otp_secret: User.generate_otp_secret)
+        end
+
+        expect(User.find(user.id).inspect).to include(user.id)
+      end
+    end
   end
 
   # Updates methods

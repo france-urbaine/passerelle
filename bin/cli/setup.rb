@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require_relative "base"
-require_relative "setup/credentials"
 require_relative "setup/databases"
 require_relative "setup/dependencies"
 require_relative "setup/env"
@@ -26,7 +25,6 @@ module CLI
         case command
         when "project"      then CLI::Setup::Project.call(*)
         when "dependencies" then CLI::Setup::Dependencies.call(*)
-        when "credentials"  then CLI::Setup::Credentials.call(*)
         when "env"          then CLI::Setup::Env.call(*)
         when "databases"    then CLI::Setup::Databases.call(*)
         when "test"         then CLI::Setup::Test.call(*)
@@ -53,7 +51,6 @@ module CLI
           It will:
 
               * install dependencies
-              * ask for Rails master key
               * reset development databases
               * reset test databases
               * and few more things
@@ -62,7 +59,6 @@ module CLI
 
               #{bin_prefix('setup')} project           Run the all-in-one setup process
               #{bin_prefix('setup')} dependencies      Check for runtime dependencies (gems & JS)
-              #{bin_prefix('setup')} credentials       Check for Rails master key to unlock credentials
               #{bin_prefix('setup')} env               Check for usefull environnment variables
               #{bin_prefix('setup')} databases         Reset development databases
               #{bin_prefix('setup')} test              Reset test databases and build assets

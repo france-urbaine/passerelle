@@ -5,6 +5,21 @@ require "active_support/core_ext/integer/time"
 Rails.application.configure do
   # Settings specified here will take precedence over those in config/application.rb.
 
+  # Secrets come from environment variables set on each Clever Cloud
+  # application, never from a credentials file that developers or CI could
+  # decrypt (see docs/production_secrets.md).
+  #
+  # ENV.fetch fails at boot when one is missing: the deployment fails and
+  # Clever Cloud keeps the previous instances running.
+  config.secret_key_base = ENV.fetch("SECRET_KEY_BASE")
+
+  # Keys for Active Record encryption (users' 2FA secrets).
+  # The primary key accepts a comma-separated list to rotate keys:
+  # the last one encrypts, all of them decrypt.
+  config.active_record.encryption.primary_key         = ENV.fetch("ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY").split(",")
+  config.active_record.encryption.deterministic_key   = ENV.fetch("ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY")
+  config.active_record.encryption.key_derivation_salt = ENV.fetch("ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT")
+
   # Code is not reloaded between requests.
   config.enable_reloading = false
 
@@ -39,8 +54,14 @@ Rails.application.configure do
     config.middleware.swap Rack::Sendfile, Rack::Sendfile, x_sendfile_header, x_sendfile_mapping
   end
 
-  # Store uploaded files on the local file system (see config/storage.yml for options).
+  # Store uploaded files on Cellar (see config/storage.yml for options).
+  # Its settings come from the environment: fail at boot when one is missing.
   config.active_storage.service = :cellar
+
+  ENV.fetch("CELLAR_ADDON_HOST")
+  ENV.fetch("CELLAR_ADDON_KEY_ID")
+  ENV.fetch("CELLAR_ADDON_KEY_SECRET")
+  ENV.fetch("CELLAR_BUCKET")
 
   # Assume all access to the app is happening through a SSL-terminating reverse proxy.
   config.assume_ssl = true
@@ -83,15 +104,16 @@ Rails.application.configure do
   # Set host to be used by links generated in mailer templates.
   config.action_mailer.default_url_options = { host: config.x.domain }
 
-  # Specify outgoing SMTP server. Remember to add smtp/* credentials via bin/rails credentials:edit.
-  # config.action_mailer.smtp_settings = {
-  #   user_name: Rails.application.credentials.dig(:smtp, :user_name),
-  #   password: Rails.application.credentials.dig(:smtp, :password),
-  #   address: "smtp.example.com",
-  #   port: 587,
-  #   authentication: :plain
-  # }
-  config.action_mailer.smtp_settings = Rails.application.credentials.smtp_settings
+  # Specify outgoing SMTP server.
+  config.action_mailer.smtp_settings = {
+    address:              ENV.fetch("SMTP_ADDRESS"),
+    port:                 ENV.fetch("SMTP_PORT").to_i,
+    domain:               ENV.fetch("SMTP_DOMAIN", config.x.domain),
+    user_name:            ENV.fetch("SMTP_USER_NAME"),
+    password:             ENV.fetch("SMTP_PASSWORD"),
+    authentication:       :plain,
+    enable_starttls_auto: true
+  }
 
   # Enable locale fallbacks for I18n (makes lookups for any locale fall back to
   # the I18n.default_locale when a translation cannot be found).
