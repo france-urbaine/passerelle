@@ -68,7 +68,7 @@ Rails.application.routes.draw do
       get "/compte", to: redirect("/compte/parametres")
     end
 
-    get "/password/strength_test", to: "passwords#strength_test"
+    post "/password/strength_test", to: "passwords#strength_test"
 
     authenticate :user, ->(user) { user.super_admin? } do
       mount Sidekiq::Web => "/sidekiq"

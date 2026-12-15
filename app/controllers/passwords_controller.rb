@@ -7,6 +7,10 @@ class PasswordsController < ApplicationController
   def strength_test
     return not_acceptable unless turbo_frame_request?
 
+    # zxcvbn is superlinear: an unbounded password can tie up a server thread
+    # for several seconds. Longer passwords are rejected by User validations anyway.
+    return bad_request if password_params.length > Devise.password_length.max
+
     result = Zxcvbn.zxcvbn(password_params)
 
     @score       = result["score"]
@@ -19,6 +23,6 @@ class PasswordsController < ApplicationController
   private
 
   def password_params
-    params.require(:password)
+    params.expect(:password)
   end
 end
