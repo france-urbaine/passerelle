@@ -7,18 +7,13 @@ module CLI
   module Setup
     class Env < Base
       def call(*)
-        options    = parse_options!(*, with: options_parser, arguments_expected: false)
-        production = options.fetch(:production, false)
+        parse_options!(*, arguments_expected: false)
 
         require "dotenv"
 
-        if production
-          setup_production
-        else
-          say "Check for some basic environnement variables"
-          setup_ci_parallel
-          setup_super_diff
-        end
+        say "Check for some basic environnement variables"
+        setup_ci_parallel
+        setup_super_diff
 
         say ""
         say "✓ All environnement variables are ready !"
@@ -29,22 +24,12 @@ module CLI
         say <<~HEREDOC
           Usage:
 
-              #{bin_prefix('setup')} env [OPTIONS]
+              #{bin_prefix('setup')} env
 
           Check if usefull environment variables have been defined in .env files.
           Prompt user about missing ones.
-
-          Options:
-
-              --[no-]production    Check for production variables. Excluded by default.
           \x5
         HEREDOC
-      end
-
-      def options_parser
-        OptionParser.new do |parser|
-          parser.on("--[no-]production")
-        end
       end
 
       def setup_ci_parallel
@@ -71,51 +56,6 @@ module CLI
         add_variable "SUPER_DIFF", (ask == "Y"), ".env.test"
       end
 
-      def setup_production
-        if file_exist?(".env.production")
-          say "The file #{colorize('.env.production', :YELLOW, :BOLD)} already exist."
-          say "Would you like to delete it to continue ? [Yn]"
-          exit if ask != "Y"
-
-          run "rm .env.production"
-        end
-
-        run "touch .env.production"
-
-        say ""
-        say "The file #{colorize('.env.production', :YELLOW, :BOLD)} has been created."
-        say "If you interrupt this process, it will not prompt you anymore."
-        say "You may first delete the file to use the prompt again."
-        say ""
-
-        say "Configure access to Postgres."
-        say ""
-
-        pg_host       = ask_variable("POSTGRESQL_HOST")
-        pg_port       = ask_variable("POSTGRESQL_PORT")
-        pg_database   = ask_variable("POSTGRESQL_DATABASE")
-        pg_user       = ask_variable("POSTGRESQL_USER")
-        pg_password   = ask_variable("POSTGRESQL_PASSWORD", secret: true)
-
-        say ""
-        add_variable "POSTGRESQL_HOST",     pg_host,     ".env.production"
-        add_variable "POSTGRESQL_PORT",     pg_port,     ".env.production"
-        add_variable "POSTGRESQL_DATABASE", pg_database, ".env.production"
-        add_variable "POSTGRESQL_USER",     pg_user,     ".env.production"
-        add_variable "POSTGRESQL_PASSWORD", pg_password, ".env.production"
-
-        say ""
-        say "Configure access to Redis."
-        say ""
-
-        sidekiq_url = ask_variable("REDIS_SIDEKIQ_URL")
-        cache_url   = ask_variable("REDIS_CACHE_URL")
-
-        say ""
-        add_variable "REDIS_SIDEKIQ_URL", sidekiq_url, ".env.production"
-        add_variable "REDIS_CACHE_URL",   cache_url,   ".env.production"
-      end
-
       private
 
       def file(file)
@@ -133,15 +73,6 @@ module CLI
 
         vars = Dotenv.parse(path)
         vars.include?(variable) && !vars[variable].empty?
-      end
-
-      def file_exist?(file)
-        path = file(file)
-        path.exist?
-      end
-
-      def ask_variable(variable, **)
-        ask("  > #{variable} = ", loop_empty: true, end_say: nil, **).strip
       end
 
       def add_variable(variable, value, file)

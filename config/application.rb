@@ -9,10 +9,7 @@ require "active_storage/engine"
 # you've limited to :test, :development, or :production.
 Bundler.require(*Rails.groups)
 
-if defined?(Dotenv)
-  require_relative "../lib/dotenv/custom"
-  require_relative "../lib/dotenv/output"
-end
+require_relative "../lib/dotenv/output" if defined?(Dotenv)
 
 module Passerelle
   class Application < Rails::Application

@@ -171,7 +171,6 @@ module LinesCommander
     say ""
     say "     RAILS_ENV is not defined (default to 'development')"  if ENV["RAILS_ENV"].nil?
     say "     RAILS_ENV is set to #{ENV['RAILS_ENV'].inspect}"      if ENV["RAILS_ENV"]
-    say "     DOTENV    is set to #{ENV['DOTENV'].inspect}"         if ENV["DOTENV"]
     say ""
     say "❗ ❗ ❗ ❗ ❗ ❗ ❗ ❗ ❗ ❗ ❗ ❗ ❗ ❗ ❗ ❗ ❗ ❗ ❗ ❗ ❗ ❗ ❗ ❗ ❗"
     say ""

@@ -73,7 +73,7 @@ module CLI
       end
 
       def raise_on_production!
-        raise "Are you crazy ?" if ENV["RAILS_ENV"] == "production" || ENV["DOTENV"] == "production"
+        raise "Are you crazy ?" if ENV["RAILS_ENV"] == "production"
       end
     end
   end
