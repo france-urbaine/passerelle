@@ -19,7 +19,6 @@ module CLI
         end
 
         run "bin/setup dependencies"
-        run "bin/setup credentials --ignore-existing"
         run "bin/setup env --no-production"
         run "bin/setup databases --force --mode #{setup_mode}"
         run "bin/setup test"
@@ -48,7 +47,6 @@ module CLI
           Run the full setup process to prepare the Rails application:
 
               * Install dependencies: gems and JS packages
-              * Check for Rails master key to unlock credentials
               * Check for usefull environnment variables
               * Reset development databases
               * Reset test databases

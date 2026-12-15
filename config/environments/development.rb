@@ -57,6 +57,13 @@ Rails.application.configure do
     port: ENV.fetch("SMTP_PORT", 1025)
   }
 
+  # Active Record encryption keys (users' 2FA secrets) for development only.
+  # They protect nothing, so never reuse them elsewhere: production reads its
+  # own keys from the environment (see config/environments/production.rb).
+  config.active_record.encryption.primary_key         = "passerelle-development-primary-key"
+  config.active_record.encryption.deterministic_key   = "passerelle-development-deterministic-key"
+  config.active_record.encryption.key_derivation_salt = "passerelle-development-key-derivation-salt"
+
   # Print deprecation notices to the Rails logger.
   config.active_support.deprecation = :log
 
