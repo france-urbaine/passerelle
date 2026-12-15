@@ -5,11 +5,10 @@
 #
 require "dotenv"
 
-env = ENV.fetch("DOTENV", "development")
 Dotenv.load(
   ".env.development.local",
-  (".env.local" unless env == "test"),
-  ".env.#{env}",
+  ".env.local",
+  ".env.development",
   ".env"
 )
 

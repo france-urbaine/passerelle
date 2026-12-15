@@ -19,7 +19,7 @@ module CLI
         end
 
         run "bin/setup dependencies"
-        run "bin/setup env --no-production"
+        run "bin/setup env"
         run "bin/setup databases --force --mode #{setup_mode}"
         run "bin/setup test"
         run "bin/setup submodules"

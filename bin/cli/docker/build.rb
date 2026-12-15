@@ -93,7 +93,7 @@ module CLI
           # Then rebuild the image with `bin/dx build` to copy the file in your container.
           # Finally, restart your containers with `bin/dx restart`
 
-          env = ENV.fetch("DOTENV", Rails.env)
+          env = Rails.env
           env = case env
                 when /dev/  then IRB::Color.colorize(env, [:BLUE])
                 when /test/ then IRB::Color.colorize(env, [:BLUE])

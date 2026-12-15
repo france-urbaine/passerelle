@@ -190,7 +190,7 @@ module CLI
     end
 
     def mailcatcher_available?
-      command_available?("mailcatcher") && ENV["DOTENV"].nil?
+      command_available?("mailcatcher")
     end
   end
 end
