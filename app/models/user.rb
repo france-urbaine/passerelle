@@ -331,6 +331,22 @@ class User < ApplicationRecord
     otp_method == "email" && !organization&.allow_2fa_via_email?
   end
 
+  # Overwrite `Devise::Models::Authenticatable#serializable_hash` to also
+  # exclude the 2FA secret: like passwords and tokens, it must not appear in
+  # JSON or in `#inspect`, which Devise builds from this hash.
+  #
+  # It also keeps `#inspect` working when the secret was encrypted with other
+  # keys, such as production records read from a development console.
+  #
+  # See:
+  #   https://github.com/heartcombo/devise/blob/v5.0.4/lib/devise/models/authenticatable.rb#L105
+  #
+  def serializable_hash(options = nil)
+    options = options&.dup || {}
+    options[:except] = [*options[:except], :otp_secret]
+    super
+  end
+
   # This is copied from `Devise::Models::Lockable#valid_for_authentication?` and
   # inspired from Gitlab authentication flow.
   # It allows to lock user after a given number of 2FA authentication attempts
